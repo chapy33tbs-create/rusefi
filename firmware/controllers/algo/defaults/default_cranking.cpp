@@ -6,6 +6,9 @@
 void setDefaultCranking() {
 	engineConfiguration->cranking.rpm = 550;
 
+	// ETB: fixed cranking target, disabled by default
+	engineConfiguration->cranking.tpsTarget = 6;
+
 	// Fuel
 	engineConfiguration->crankingInjectionMode = IM_SIMULTANEOUS;
 
@@ -90,4 +93,8 @@ void setDefaultCranking() {
 	copyArray(config->crankingAdvanceBins, advanceBins);
 
 	engineConfiguration->useTLE8888_cranking_hack = true;
+
+	engineConfiguration->tle8888CrankingVrSwitchRpm = 700;
+	engineConfiguration->tle8888CrankingVrHysteresisRpm = 100;
+	engineConfiguration->tle8888CrankingVrPeakVoltage = 0;
 }
