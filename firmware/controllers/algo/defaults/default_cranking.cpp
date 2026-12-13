@@ -6,6 +6,9 @@
 void setDefaultCranking() {
 	engineConfiguration->cranking.rpm = 550;
 
+	// ETB: fixed cranking target, disabled by default
+	engineConfiguration->cranking.tpsTarget = 6;
+
 	// Fuel
 	engineConfiguration->crankingInjectionMode = IM_SIMULTANEOUS;
 
