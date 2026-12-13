@@ -317,6 +317,14 @@ expected<percent_t> EtbController::getSetpointEtb() {
 		return unexpected;
 	}
 
+	// Fixed cranking opening is separate from the normal idle-range blend.
+	// Only while actually cranking and not rolling (missing VSS reads as zero),
+	// a stopped engine stays fully closed.
+	if (engineConfiguration->crankingTpsTargetEnabled && engine->rpmCalculator.isCranking()
+		&& Sensor::getOrZero(SensorType::VehicleSpeed) < 2.0f) {
+		return clampPercentValue(engineConfiguration->cranking.tpsTarget);
+	}
+
 	float sanitizedPedal = getSanitizedPedal();
 	float rpm = Sensor::getOrZero(SensorType::Rpm);
 
