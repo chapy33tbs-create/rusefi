@@ -302,11 +302,17 @@ struct cranking_parameters_s {
 	 */
 	int16_t rpm;
 	/**
-	 * need 4 byte alignment
-	 * units: units
+	 * Fixed ETB opening during cranking below 2 km/h, when enabled. This is actual throttle percent, not percent of the idle range.
+	 * units: %
 	 * offset 2
 	 */
-	uint8_t alignmentFill_at_2[2] = {};
+	uint8_t tpsTarget;
+	/**
+	 * need 4 byte alignment
+	 * units: units
+	 * offset 3
+	 */
+	uint8_t alignmentFill_at_3[1] = {};
 };
 static_assert(sizeof(cranking_parameters_s) == 4);
 
@@ -1975,67 +1981,68 @@ struct engine_configuration_s {
 	offset 196 bit 13 */
 	bool useSeparateIdleTablesForCrankingTaper : 1 {};
 	/**
+	 * Use a fixed electronic throttle opening while cranking below 2 km/h. Missing vehicle speed is treated as zero.
 	offset 196 bit 14 */
-	bool launchControlEnabled : 1 {};
+	bool crankingTpsTargetEnabled : 1 {};
 	/**
 	offset 196 bit 15 */
+	bool launchControlEnabled : 1 {};
+	/**
+	offset 196 bit 16 */
 	bool antiLagEnabled : 1 {};
 	/**
 	 * For cranking either use the specified fixed base fuel mass, or use the normal running math (VE table). Note: in 'Fuel Map' (running math) mode the base mass already reflects the flex-adjusted stoich ratio, so the cranking flex multipliers act as ADDITIONAL enrichment on top of that - do not re-apply the full ethanol correction there.
-	offset 196 bit 16 */
+	offset 196 bit 17 */
 	bool useRunningMathForCranking : 1 {};
 	/**
 	 * Shall we display real life signal or just the part consumed by trigger decoder.
 	 * Applies to both trigger and cam/vvt input.
-	offset 196 bit 17 */
+	offset 196 bit 18 */
 	bool displayLogicLevelsInEngineSniffer : 1 {};
 	/**
-	offset 196 bit 18 */
+	offset 196 bit 19 */
 	bool useTLE8888_stepper : 1 {};
 	/**
-	offset 196 bit 19 */
+	offset 196 bit 20 */
 	bool usescriptTableForCanSniffingFiltering : 1 {};
 	/**
 	 * Print incoming and outgoing first bus CAN messages in rusEFI console
-	offset 196 bit 20 */
+	offset 196 bit 21 */
 	bool verboseCan : 1 {};
 	/**
 	 * Experimental setting that will cause a misfire
 	 * DO NOT ENABLE.
-	offset 196 bit 21 */
+	offset 196 bit 22 */
 	bool artificialTestMisfire : 1 {};
 	/**
 	 * On some Ford and Toyota vehicles one of the pedal sensors is not linear on the full range, i.e. in the specific range of the positions we effectively have only one sensor.
-	offset 196 bit 22 */
+	offset 196 bit 23 */
 	bool useFordRedundantPps : 1 {};
 	/**
-	offset 196 bit 23 */
+	offset 196 bit 24 */
 	bool cltSensorPulldown : 1 {};
 	/**
-	offset 196 bit 24 */
+	offset 196 bit 25 */
 	bool iatSensorPulldown : 1 {};
 	/**
-	offset 196 bit 25 */
+	offset 196 bit 26 */
 	bool allowIdenticalPps : 1 {};
 	/**
-	offset 196 bit 26 */
+	offset 196 bit 27 */
 	bool overrideVvtTriggerGaps : 1 {};
 	/**
 	 * If enabled - use onboard SPI Accelerometer, otherwise listen for CAN messages
-	offset 196 bit 27 */
+	offset 196 bit 28 */
 	bool useSpiImu : 1 {};
 	/**
-	offset 196 bit 28 */
+	offset 196 bit 29 */
 	bool enableStagedInjection : 1 {};
 	/**
-	offset 196 bit 29 */
+	offset 196 bit 30 */
 	bool useIdleAdvanceWhileCoasting : 1 {};
 	/**
-	offset 196 bit 30 */
-	bool unusedBit_104_30 : 1 {};
-	/**
 	offset 196 bit 31 */
-	bool unusedBit_104_31 : 1 {};
+	bool unusedBit_105_31 : 1 {};
 	/**
 	 * Closed voltage for primary throttle position sensor
 	 * offset 200
@@ -7499,7 +7506,7 @@ struct engine_configuration_s {
 	 */
 	float smAccumulatorGain;
 	/**
-	 * Engine SM: Rate at which the accumulator decays toward 0 (%/s) when the signal is within the ±threshold dead-band. Larger = faster decay.
+	 * Engine SM: Rate at which the accumulator decays toward 0 (%/s) when the signal is within the ??threshold dead-band. Larger = faster decay.
 	 * units: %/s
 	 * offset 4020
 	 */
