@@ -74,12 +74,19 @@ struct tle8888_config {
 
 /**
  * @brief Request a VR conditioner mode change (cranking-only VR switch feature).
- * Mutates the chip's static config so that the 300 ms cranking re-init writes the
- * same mode, and raises a flag processed by the driver's own thread (never write
- * TLE8888 SPI from the engine slow callback).
+ * Records the mode as chip runtime state (the board config is const and is never
+ * written); the 300 ms cranking re-init reads the same effective mode, and a flag
+ * is raised for the driver's own thread (never write TLE8888 SPI from the engine
+ * slow callback).
  * @return 0 on success, -1 if the chip is not registered
  */
 int tle8888RequestVrMode(tle8888_mode_e mode);
+
+/**
+ * @brief VR conditioner mode currently in effect (runtime switch, else board config).
+ * @return effective mode; the configured power-on mode while the chip is not registered
+ */
+tle8888_mode_e tle8888GetVrMode();
 
 /**
  * @return return gpio chip base
