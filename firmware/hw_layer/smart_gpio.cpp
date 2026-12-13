@@ -377,9 +377,10 @@ void tle8888UpdateVrMode() {
 	int switchRpm = engineConfiguration->tle8888CrankingVrSwitchRpm;
 	int hysteresis = engineConfiguration->tle8888CrankingVrHysteresisRpm;
 
-	/* the static tle8888_cfg.mode is the single source of truth shared with the
-	 * driver and its 300 ms cranking re-init */
-	tle8888_mode_e currentMode = tle8888_cfg.mode;
+	/* current mode is chip runtime state: the driver tracks the requested VR
+	 * mode separately from the const board config, and its 300 ms cranking
+	 * re-init reads the same effective mode */
+	tle8888_mode_e currentMode = tle8888GetVrMode();
 	tle8888_mode_e targetMode;
 
 	if (rpm == 0) {
