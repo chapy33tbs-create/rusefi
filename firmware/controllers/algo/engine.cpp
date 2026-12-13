@@ -190,6 +190,7 @@ void Engine::periodicSlowCallback() {
 
 #if (BOARD_TLE8888_COUNT > 0)
 	tle8888startup();
+	tle8888UpdateVrMode();
 #endif
 
 #if EFI_DYNO_VIEW
