@@ -189,6 +189,8 @@ struct Tle8888 : public GpioChip {
 
 	int chip_init();
 
+	int write_vr_config();
+
 	int wwd_feed();
 	int fwd_feed();
 	int wd_get_status();
@@ -249,7 +251,11 @@ struct Tle8888 : public GpioChip {
 	systime_t					fwd_ts;
 
 	/* main relay output */
-	bool						mr_manual;
+	bool					mr_manual;
+
+	/* cranking-only VR mode switch: pending VRSCONFIG register update, processed
+	 * by the driver thread (TLE8888 SPI is owned by this thread) */
+	bool					need_vr_write;
 
 	/* statistic */
 	int							por_cnt;
@@ -632,6 +638,15 @@ int Tle8888::chip_init()
 	/* statistic */
 	init_cnt++;
 
+	/* VRSConfig0 (0x49): peak voltage threshold for Manual VR mode.
+	 * Never written unless the cranking-only VR switch feature is enabled,
+	 * so feature-OFF firmware keeps the previous register image (chip reset
+	 * value 0x00). rusEFI never wrote 0x49 before this feature. */
+	uint8_t vrscConfig0 = 0;
+	if (engineConfiguration->tle8888UseCrankingVrSwitch) {
+		vrscConfig0 = (engineConfiguration->tle8888CrankingVrPeakVoltage & 0x03) << 6;
+	}
+
 	uint16_t initTx[] = {
 		/* unlock */
 		CMD_CHIP_UNLOCK,
@@ -684,6 +699,8 @@ int Tle8888::chip_init()
 		CMD_VRSCONFIG(1, (0 << 4) |
 						 (cfg->mode << 2) |
 						 (0 << 0)),
+		/* set VR peak voltage threshold (Manual-mode cranking threshold) */
+		CMD_VRSCONFIG(0, vrscConfig0),
 		/* enable outputs */
 		CMD_OE_SET
 	};
@@ -700,6 +717,53 @@ int Tle8888::chip_init()
 
 	if (engineConfiguration->verboseTLE8888) {
 		tle8888_dump_regs();
+	}
+
+	return ret;
+}
+
+/**
+ * @brief Program VRSConfig1 mode + VRSConfig0 peak voltage from the driver thread.
+ * @details Raised via tle8888RequestVrMode(); the engine slow callback never
+ * touches the TLE8888 SPI bus directly. The VRSConfig registers are protected
+ * by the LOCK bit, so an unlock command precedes the writes (same as chip_init).
+ */
+int Tle8888::write_vr_config() {
+	uint8_t vrscConfig0 = 0;
+
+	if (engineConfiguration->tle8888UseCrankingVrSwitch) {
+		vrscConfig0 = (engineConfiguration->tle8888CrankingVrPeakVoltage & 0x03) << 6;
+	}
+
+	uint16_t vrTx[] = {
+		/* unlock config registers */
+		CMD_CHIP_UNLOCK,
+		/* VRSConfig1: VRSM mode, default short-to-GND/Bat and diagnosis settings */
+		CMD_VRSCONFIG(1, (0 << 4) |
+						 (cfg->mode << 2) |
+						 (0 << 0)),
+		/* VRSConfig0: VRSPV peak voltage threshold, default filter/peak time */
+		CMD_VRSCONFIG(0, vrscConfig0),
+		/* read back: the answer of a read command is transmitted with the next
+		 * SPI transmission, so the read is issued twice */
+		CMD_R(0x4a),
+		CMD_R(0x4a)
+	};
+	uint16_t vrRx[efi::size(vrTx)] = { 0 };
+
+	int ret = spi_rw_array(vrTx, vrRx, efi::size(vrTx));
+	if (ret) {
+		return ret;
+	}
+
+	/* the answer to the first read is received with the last transfer */
+	uint8_t readBack = getDataFromResponse(vrRx[efi::size(vrTx) - 1]);
+	uint8_t modeBits = (readBack >> 2) & 0x03;
+	if (modeBits != (uint8_t)cfg->mode) {
+		efiPrintf("%s: VR mode readback mismatch: wanted %d got %d",
+				DRIVER_NAME, (int)cfg->mode, (int)modeBits);
+		/* request re-init so the register set is rebuilt from the static cfg */
+		need_init = true;
 	}
 
 	return ret;
@@ -859,6 +923,12 @@ static THD_FUNCTION(tle8888_driver_thread, p) {
 			chip->chip_init();
 			/* sync pins state */
 			chip->update_output();
+		}
+
+		if (chip->need_vr_write) {
+			/* clear first, as flag can be raised again during write */
+			chip->need_vr_write = false;
+			chip->write_vr_config();
 		}
 
 		if (chip->diag_ts <= chVTGetSystemTimeX()) {
@@ -1277,6 +1347,29 @@ void tle8888_req_init() {
 	tle.init_req_cnt++;
 }
 
+int tle8888RequestVrMode(tle8888_mode_e mode) {
+	auto& tle = chips[0];
+
+	/* chip not registered (no CS pin configured etc.) */
+	if (tle.cfg == NULL) {
+		return -1;
+	}
+
+	if (tle.cfg->mode == mode) {
+		return 0;
+	}
+
+	efiPrintf("%s: VR mode switch to %d", DRIVER_NAME, (int)mode);
+
+	/* mutate the static config first: the 300 ms cranking re-init rebuilds
+	 * ALL registers from cfg, so it can never silently undo this switch */
+	tle.cfg->mode = mode;
+	/* bus write happens from the driver thread */
+	tle.need_vr_write = true;
+
+	return 0;
+}
+
 void tle8888_dump_regs() {
 	auto& chip = chips[0];
 
@@ -1299,6 +1392,13 @@ void tle8888_dump_regs() {
 int tle8888_add(brain_pin_e base, unsigned int index, const tle8888_config *cfg)
 {
 	(void)base; (void)index; (void)cfg;
+
+	return -1;
+}
+
+int tle8888RequestVrMode(tle8888_mode_e mode)
+{
+	(void)mode;
 
 	return -1;
 }
