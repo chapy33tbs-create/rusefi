@@ -400,6 +400,9 @@ const ConfigParameter allParameters[] = {
 	{ 0x28DB322D, // useSeparateAdvanceForCranking
 		[]() -> float { return engineConfiguration->useSeparateAdvanceForCranking; },
 		[](float value) { engineConfiguration->useSeparateAdvanceForCranking = value != 0; } },
+	{ 0x2AF565DE, // cranking.tpsTarget
+		[]() -> float { return engineConfiguration->cranking.tpsTarget; },
+		[](float value) { engineConfiguration->cranking.tpsTarget = static_cast<uint8_t>(value); } },
 	{ 0x2B4F3D65, // multisparkMaxExtraSparkCount
 		[]() -> float { return engineConfiguration->multisparkMaxExtraSparkCount; },
 		[](float value) { engineConfiguration->multisparkMaxExtraSparkCount = static_cast<uint8_t>(value); } },
@@ -1336,6 +1339,9 @@ const ConfigParameter allParameters[] = {
 	{ 0x94461873, // sdLogStopDelay
 		[]() -> float { return engineConfiguration->sdLogStopDelay; },
 		[](float value) { engineConfiguration->sdLogStopDelay = static_cast<uint8_t>(value); } },
+	{ 0x94BF69DB, // crankingTpsTargetEnabled
+		[]() -> float { return engineConfiguration->crankingTpsTargetEnabled; },
+		[](float value) { engineConfiguration->crankingTpsTargetEnabled = value != 0; } },
 	{ 0x94C727A7, // launchRpmWindow
 		[]() -> float { return engineConfiguration->launchRpmWindow; },
 		[](float value) { engineConfiguration->launchRpmWindow = static_cast<int>(value); } },
@@ -2215,6 +2221,12 @@ const ConfigParameter allParameters[] = {
 	{ 0xE75AA57E, // issFilterReciprocal
 		[]() -> float { return engineConfiguration->issFilterReciprocal; },
 		[](float value) { engineConfiguration->issFilterReciprocal = static_cast<uint8_t>(value); } },
+	{ 0xE77A1DBE, // tle8888UseCrankingVrSwitch
+		[]() -> float { return engineConfiguration->tle8888UseCrankingVrSwitch; },
+		[](float value) { engineConfiguration->tle8888UseCrankingVrSwitch = value != 0; } },
+	{ 0xE83F5D40, // tle8888CrankingVrSwitchRpm
+		[]() -> float { return engineConfiguration->tle8888CrankingVrSwitchRpm; },
+		[](float value) { engineConfiguration->tle8888CrankingVrSwitchRpm = static_cast<uint16_t>(value); } },
 	{ 0xE85FA5FC, // auxLinear2.value1
 		[]() -> float { return engineConfiguration->auxLinear2.value1; },
 		[](float value) { engineConfiguration->auxLinear2.value1 = value; } },
@@ -2296,6 +2308,9 @@ const ConfigParameter allParameters[] = {
 	{ 0xF0E33A36, // etb.iFactor
 		[]() -> float { return engineConfiguration->etb.iFactor; },
 		[](float value) { engineConfiguration->etb.iFactor = value; } },
+	{ 0xF0FF6D12, // tle8888CrankingVrPeakVoltage
+		[]() -> float { return engineConfiguration->tle8888CrankingVrPeakVoltage; },
+		[](float value) { engineConfiguration->tle8888CrankingVrPeakVoltage = static_cast<uint8_t>(value); } },
 	{ 0xF16D48C9, // adcVcc
 		[]() -> float { return engineConfiguration->adcVcc; },
 		[](float value) { engineConfiguration->adcVcc = value; } },
@@ -2341,6 +2356,9 @@ const ConfigParameter allParameters[] = {
 	{ 0xF5B1A2D9, // vvlController.deactivationRpm
 		[]() -> float { return engineConfiguration->vvlController.deactivationRpm; },
 		[](float value) { engineConfiguration->vvlController.deactivationRpm = static_cast<uint16_t>(value); } },
+	{ 0xF76A9C41, // tle8888CrankingVrHysteresisRpm
+		[]() -> float { return engineConfiguration->tle8888CrankingVrHysteresisRpm; },
+		[](float value) { engineConfiguration->tle8888CrankingVrHysteresisRpm = static_cast<uint16_t>(value); } },
 	{ 0xF7CF9644, // mapLowValueVoltage
 		[]() -> float { return engineConfiguration->mapLowValueVoltage; },
 		[](float value) { engineConfiguration->mapLowValueVoltage = value; } },

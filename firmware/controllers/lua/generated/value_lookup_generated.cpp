@@ -136,6 +136,9 @@ float getConfigValueByHash(const int hash) {
 // useSeparateIdleTablesForCrankingTaper
 		case -418454384:
 			return engineConfiguration->useSeparateIdleTablesForCrankingTaper;
+// crankingTpsTargetEnabled
+		case -1799394853:
+			return engineConfiguration->crankingTpsTargetEnabled;
 // launchControlEnabled
 		case -338157684:
 			return engineConfiguration->launchControlEnabled;
@@ -193,6 +196,9 @@ float getConfigValueByHash(const int hash) {
 // cranking.rpm
 		case -1717336209:
 			return engineConfiguration->cranking.rpm;
+// cranking.tpsTarget
+		case 720725470:
+			return engineConfiguration->cranking.tpsTarget;
 // ignitionDwellForCrankingMs
 		case -589710926:
 			return engineConfiguration->ignitionDwellForCrankingMs;
@@ -1348,6 +1354,18 @@ float getConfigValueByHash(const int hash) {
 // primingDelay
 		case 1506446058:
 			return engineConfiguration->primingDelay;
+// tle8888UseCrankingVrSwitch
+		case -411427394:
+			return engineConfiguration->tle8888UseCrankingVrSwitch;
+// tle8888CrankingVrSwitchRpm
+		case -398500544:
+			return engineConfiguration->tle8888CrankingVrSwitchRpm;
+// tle8888CrankingVrHysteresisRpm
+		case -144008127:
+			return engineConfiguration->tle8888CrankingVrHysteresisRpm;
+// tle8888CrankingVrPeakVoltage
+		case -251695854:
+			return engineConfiguration->tle8888CrankingVrPeakVoltage;
 // fuelReferencePressure
 		case -395416807:
 			return engineConfiguration->fuelReferencePressure;
@@ -2661,6 +2679,11 @@ bool setConfigValueByName(const char *name, float value) {
 		engineConfiguration->useSeparateIdleTablesForCrankingTaper = (int)value;
 		return 1;
 	}
+		case -1799394853:
+	{
+		engineConfiguration->crankingTpsTargetEnabled = (int)value;
+		return 1;
+	}
 		case -338157684:
 	{
 		engineConfiguration->launchControlEnabled = (int)value;
@@ -2754,6 +2777,11 @@ bool setConfigValueByName(const char *name, float value) {
 		case -1717336209:
 	{
 		engineConfiguration->cranking.rpm = (int)value;
+		return 1;
+	}
+		case 720725470:
+	{
+		engineConfiguration->cranking.tpsTarget = (int)value;
 		return 1;
 	}
 		case -589710926:
@@ -4679,6 +4707,26 @@ bool setConfigValueByName(const char *name, float value) {
 		case 1506446058:
 	{
 		engineConfiguration->primingDelay = (int)value;
+		return 1;
+	}
+		case -411427394:
+	{
+		engineConfiguration->tle8888UseCrankingVrSwitch = (int)value;
+		return 1;
+	}
+		case -398500544:
+	{
+		engineConfiguration->tle8888CrankingVrSwitchRpm = (int)value;
+		return 1;
+	}
+		case -144008127:
+	{
+		engineConfiguration->tle8888CrankingVrHysteresisRpm = (int)value;
+		return 1;
+	}
+		case -251695854:
+	{
+		engineConfiguration->tle8888CrankingVrPeakVoltage = (int)value;
 		return 1;
 	}
 		case -395416807:

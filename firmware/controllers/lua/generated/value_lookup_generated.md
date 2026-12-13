@@ -130,6 +130,9 @@ Kick-start cranking mode: below 800 RPM both coils are charged right at the trig
 ### useSeparateIdleTablesForCrankingTaper
 This uses separate ignition timing and VE tables not only for idle conditions, also during the postcranking-to-idle taper transition (See also afterCrankingIACtaperDuration).
 
+### crankingTpsTargetEnabled
+Use a fixed electronic throttle opening while cranking below 2 km/h. Missing vehicle speed is treated as zero.
+
 ### launchControlEnabled
 
 
@@ -186,6 +189,9 @@ TPS error detection: what throttle % is unrealistically high?\nAlso used for acc
 
 ### cranking.rpm
 This sets the RPM limit below which the ECU will use cranking fuel and ignition logic, typically this is around 350-450rpm.
+
+### cranking.tpsTarget
+Fixed ETB opening during cranking below 2 km/h, when enabled. This is actual throttle percent, not percent of the idle range.
 
 ### ignitionDwellForCrankingMs
 Dwell duration while cranking
@@ -1342,6 +1348,18 @@ Additional idle % when fan #2 is active
 ### primingDelay
 Delay to allow fuel pressure to build before firing the priming pulse.
 
+### tle8888UseCrankingVrSwitch
+Enable RPM-based VR conditioner mode switch: Manual mode with a fixed peak-voltage threshold while cranking, Auto mode while running;\nThis is opt-in: OFF keeps the previous behavior.\nNote: enabling this does not change Cranking RPM (fuelling) - the two settings are independent;
+
+### tle8888CrankingVrSwitchRpm
+Switch to Manual VR below this RPM, back to Auto once RPM stays above this value plus hysteresis. Set at or above your observed cranking RPM, typically 100-300 above the Cranking RPM limit
+
+### tle8888CrankingVrHysteresisRpm
+Hysteresis band around the VR mode switch RPM to avoid flip-flopping when RPM hovers right at the threshold
+
+### tle8888CrankingVrPeakVoltage
+Manual-mode VR peak voltage threshold, TLE8888 VRSConfig0 VRSPV field: 0 = 50mV, 1 = 150mV, 2 = 350mV, 3 = 550mV. Applied while the conditioner is in Manual (cranking) mode
+
 ### fuelReferencePressure
 This is the pressure at which your injector flow is known.\nFor example if your injectors flow 400cc/min at 3.5 bar, enter 350kpa/50.7psi here.\nThis is gauge pressure/in reference to atmospheric.
 
@@ -2222,7 +2240,7 @@ Engine SM: once the Accelerating rate threshold is met, hold the Accelerating st
 Engine SM: Accumulator climb rate in %/s per 1x threshold ratio. At exactly the threshold rate, the accumulator changes by this many %/s. Larger = faster response.
 
 ### smAccumulatorDecayRate
-Engine SM: Rate at which the accumulator decays toward 0 (%/s) when the signal is within the ±threshold dead-band. Larger = faster decay.
+Engine SM: Rate at which the accumulator decays toward 0 (%/s) when the signal is within the ??threshold dead-band. Larger = faster decay.
 
 ### smAccumulatorSnapTimeMs
 Engine SM: once continuously in the Accelerating state for this long, a still-negative accumulator (left over from a prior decel run) is forced to 0 instead of waiting for it to decay/climb across zero on its own. Symmetrically, once continuously in Decelerating or Overrun for this long, a still-positive accumulator is forced to 0. Lets a same-gear direction reversal (e.g. a long overrun immediately followed by acceleration) shed a large stale opposite-sign accumulator quickly, rather than needing an equally long run the other way to null it out and risking a stale shift-direction call (e.g. a spurious downshift blip on clutch-in right after tipping back into the throttle). 0 = disabled (legacy decay/cross-only behavior).
