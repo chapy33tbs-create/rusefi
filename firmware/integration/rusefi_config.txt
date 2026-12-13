@@ -431,6 +431,7 @@ custom UiMode 1 bits, S08, @OFFSET@, [0:1], @@UiMode_enum@@
 
 struct cranking_parameters_s
 int16_t rpm;This sets the RPM limit below which the ECU will use cranking fuel and ignition logic, typically this is around 350-450rpm.;"RPM", 1, 0, 0, 12000, 0
+uint8_t tpsTarget;Fixed ETB opening during cranking below 2 km/h, when enabled. This is actual throttle percent, not percent of the idle range.;"%", 1, 0, 0, 100, 0
 end_struct
 
 #define debug_mode_e_enum "INVALID", "TPS acceleration enrichment", "INVALID", "Stepper Idle Control", "Engine Load accl enrich", "Trigger Counters", "Soft Spark Cut", "INVALID", "INVALID", "INVALID", "INVALID", "INVALID", "INVALID", "SD card", "sr5", "Knock", "INVALID", "Electronic Throttle", "Executor", "Bench Test / TS commands", "INVALID", "Analog inputs #1", "INSTANT_RPM", "INVALID", "Status", "INVALID", "INVALID", "MAP", "Metrics", "INVALID", "Ion Sense", "TLE8888", "Analog inputs #2", "Dwell Metric", "INVALID", "INVALID", "Boost Control", "INVALID", "INVALID", "ETB Autotune", "Composite Log", "INVALID", "INVALID", "INVALID", "Dyno_View", "Logic_Analyzer", "INVALID", "TCU", "Lua"
@@ -631,6 +632,7 @@ bit useCicPidForIdle,"Cic","Industrial";Switch between Industrial and Cic PID im
 bit useTLE8888_cranking_hack,"yes","no"
 bit kickStartCranking,"yes","no";Kick-start cranking mode: below 800 RPM both coils are charged right at the trigger mark and fired a dwell-time later, normal spark scheduling is suppressed.
 bit useSeparateIdleTablesForCrankingTaper,"enabled","disabled";This uses separate ignition timing and VE tables not only for idle conditions, also during the postcranking-to-idle taper transition (See also afterCrankingIACtaperDuration).
+bit crankingTpsTargetEnabled,"enabled","disabled";Use a fixed electronic throttle opening while cranking below 2 km/h. Missing vehicle speed is treated as zero.
 bit launchControlEnabled,"enabled","disabled"
 bit antiLagEnabled,"enabled","disabled"
 bit useRunningMathForCranking,"Fuel Map","Fixed";For cranking either use the specified fixed base fuel mass, or use the normal running math (VE table). Note: in 'Fuel Map' (running math) mode the base mass already reflects the flex-adjusted stoich ratio, so the cranking flex multipliers act as ADDITIONAL enrichment on top of that - do not re-apply the full ethanol correction there.
@@ -1472,6 +1474,15 @@ custom pwm_freq_t 2 scalar, U16, @OFFSET@, "Hz", 1, 0, 0, 3000, 0
 	output_pin_e[MAX_CYLINDER_COUNT iterate] trailingCoilPins;
 custom tle8888_mode_e 1 bits, U08, @OFFSET@, [0:1], "Auto", "SemiAuto", "Manual", "Hall"
 tle8888_mode_e tle8888mode;
+
+! TLE8888 cranking-only VR conditioner switch: below the RPM threshold the chip runs Manual VR mode with the
+! selected fixed peak-voltage threshold, above it Auto mode. VRSConfig1 (0x4A) VRSM bits 3:2 and
+! VRSConfig0 (0x49) VRSPV bits 7:6, TLE8888-1QK datasheet rev 1.2. When the bit is OFF the firmware
+! behavior (and SPI traffic) is exactly as before, register 0x49 is never written.
+bit tle8888UseCrankingVrSwitch,"yes","no";Enable RPM-based VR conditioner mode switch: Manual mode with a fixed peak-voltage threshold while cranking, Auto mode while running;\nThis is opt-in: OFF keeps the previous behavior.\nNote: enabling this does not change Cranking RPM (fuelling) - the two settings are independent;
+uint16_t tle8888CrankingVrSwitchRpm;Switch to Manual VR below this RPM, back to Auto once RPM stays above this value plus hysteresis. Set at or above your observed cranking RPM, typically 100-300 above the Cranking RPM limit;"rpm", 1, 0, 0, 3000, 0
+uint16_t tle8888CrankingVrHysteresisRpm;Hysteresis band around the VR mode switch RPM to avoid flip-flopping when RPM hovers right at the threshold;"rpm", 1, 0, 0, 1000, 0
+uint8_t tle8888CrankingVrPeakVoltage;Manual-mode VR peak voltage threshold, TLE8888 VRSConfig0 VRSPV field: 0 = 50mV, 1 = 150mV, 2 = 350mV, 3 = 550mV. Applied while the conditioner is in Manual (cranking) mode;"", 1, 0, 0, 3, 0
 
 	pin_output_mode_e accelerometerCsPinMode;
 
