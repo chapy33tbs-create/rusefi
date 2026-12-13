@@ -1473,6 +1473,15 @@ custom pwm_freq_t 2 scalar, U16, @OFFSET@, "Hz", 1, 0, 0, 3000, 0
 custom tle8888_mode_e 1 bits, U08, @OFFSET@, [0:1], "Auto", "SemiAuto", "Manual", "Hall"
 tle8888_mode_e tle8888mode;
 
+! TLE8888 cranking-only VR conditioner switch: below the RPM threshold the chip runs Manual VR mode with the
+! selected fixed peak-voltage threshold, above it Auto mode. VRSConfig1 (0x4A) VRSM bits 3:2 and
+! VRSConfig0 (0x49) VRSPV bits 7:6, TLE8888-1QK datasheet rev 1.2. When the bit is OFF the firmware
+! behavior (and SPI traffic) is exactly as before, register 0x49 is never written.
+bit tle8888UseCrankingVrSwitch,"yes","no";Enable RPM-based VR conditioner mode switch: Manual mode with a fixed peak-voltage threshold while cranking, Auto mode while running;\nThis is opt-in: OFF keeps the previous behavior.\nNote: enabling this does not change Cranking RPM (fuelling) - the two settings are independent;
+uint16_t tle8888CrankingVrSwitchRpm;Switch to Manual VR below this RPM, back to Auto once RPM stays above this value plus hysteresis. Set at or above your observed cranking RPM, typically 100-300 above the Cranking RPM limit;"rpm", 1, 0, 0, 3000, 0
+uint16_t tle8888CrankingVrHysteresisRpm;Hysteresis band around the VR mode switch RPM to avoid flip-flopping when RPM hovers right at the threshold;"rpm", 1, 0, 0, 1000, 0
+uint8_t tle8888CrankingVrPeakVoltage;Manual-mode VR peak voltage threshold, TLE8888 VRSConfig0 VRSPV field: 0 = 50mV, 1 = 150mV, 2 = 350mV, 3 = 550mV. Applied while the conditioner is in Manual (cranking) mode;"", 1, 0, 0, 3, 0
+
 	pin_output_mode_e accelerometerCsPinMode;
 
 	custom injector_compensation_mode_e 1 bits, U08, @OFFSET@, [0:1], "None", "Fixed rail pressure", "Sensed Rail Pressure", "HPFP fuel mass compensation"
