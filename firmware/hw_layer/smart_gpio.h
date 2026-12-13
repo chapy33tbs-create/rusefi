@@ -55,3 +55,5 @@ void startSmartCsPins();
 void stopSmartCsPins();
 
 void tle8888startup();
+/* RPM-based cranking-only TLE8888 VR mode switch (see tle8888Dialog in TS) */
+void tle8888UpdateVrMode();

@@ -360,6 +360,46 @@ void tle8888startup() {
 #endif /* BOARD_TLE8888_COUNT */
 }
 
+void tle8888UpdateVrMode() {
+#if EFI_PROD_CODE && (BOARD_TLE8888_COUNT > 0)
+	if (!engineConfiguration->tle8888UseCrankingVrSwitch) {
+		/* feature OFF: never touch the VR conditioner registers */
+		return;
+	}
+
+	/* do not fight the user's explicit conditioner configuration */
+	auto baseMode = engineConfiguration->tle8888mode;
+	if (baseMode == TL_HALL || baseMode == TL_SEMI_AUTO) {
+		return;
+	}
+
+	float rpm = Sensor::getOrZero(SensorType::Rpm);
+	int switchRpm = engineConfiguration->tle8888CrankingVrSwitchRpm;
+	int hysteresis = engineConfiguration->tle8888CrankingVrHysteresisRpm;
+
+	/* current mode is chip runtime state: the driver tracks the requested VR
+	 * mode separately from the const board config, and its 300 ms cranking
+	 * re-init reads the same effective mode */
+	tle8888_mode_e currentMode = tle8888GetVrMode();
+	tle8888_mode_e targetMode;
+
+	if (rpm == 0) {
+		/* engine off: arm Manual mode for the first crank */
+		targetMode = TL_MANUAL;
+	} else if (currentMode == TL_MANUAL) {
+		targetMode = (rpm >= switchRpm + hysteresis) ? TL_AUTO : TL_MANUAL;
+	} else if (currentMode == TL_AUTO) {
+		targetMode = (rpm <= switchRpm - hysteresis) ? TL_MANUAL : TL_AUTO;
+	} else {
+		return;
+	}
+
+	/* no-op when the chip is not registered or the mode is already applied;
+	 * the actual SPI write happens from the driver thread */
+	tle8888RequestVrMode(targetMode);
+#endif /* EFI_PROD_CODE && (BOARD_TLE8888_COUNT > 0) */
+}
+
 void stopSmartCsPins() {
 #if EFI_PROD_CODE
 #if (BOARD_TLE8888_COUNT > 0)
