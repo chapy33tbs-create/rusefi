@@ -47,6 +47,10 @@ EtbStatus etbGetState(size_t throttleIndex);
 
 float getSanitizedPedal();
 
+// Fixed cranking ETB target (crankingTpsTargetEnabled) is the commanded target right now.
+// Same predicate as the early return in EtbController::getSetpointEtb(); exposed for logging.
+bool isFixedEtbCrankingTargetActive();
+
 enum class EtbState : uint8_t {
   Uninitialized, // 0
   Autotune, // 1

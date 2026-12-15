@@ -493,4 +493,20 @@ set_prefix "RAW"
 set_prefix ""
 	int16_t autoscale cpuLoad;CPU load;"%",{1/@@PACK_MULT_PERCENT@@}, 0, 0, 100, 1
 	int16_t autoscale irqLoad;IRQ load;"%",{1/@@PACK_MULT_PERCENT@@}, 0, 0, 100, 1
+
+	! --- Cranking-combined visibility: read-only diagnostics, nothing feeds back into control ---
+	! Unified start-up phase derived from existing state (no new state machine)
+#define cranking_phase_e_enum "Off", "Prime", "Cranking", "AfterStart", "WarmUp", "Running"
+	custom cranking_phase_e 1 bits, U08, @OFFSET@, [0:2], @@cranking_phase_e_enum@@
+	cranking_phase_e crankingPhase;Cranking phase
+	! TLE8888 VR conditioner state in effect (feature OFF reports Auto)
+#define vr_mode_applied_e_enum "Auto", "Manual"
+	custom vr_mode_applied_e 1 bits, U08, @OFFSET@, [0:0], @@vr_mode_applied_e_enum@@
+	vr_mode_applied_e vrModeApplied;VR mode applied
+	uint16_t vrPeakAppliedMv;VR peak applied (mV);"mV", 1, 0, 0, 1000, 0
+	! Fixed ETB cranking target in effect: mirrors the early return in EtbController::getSetpointEtb
+	uint8_t fixedEtbTargetApplied;Fixed ETB target (%);"%", 1, 0, 0, 100, 0
+	bit fixedEtbActive;Fixed ETB active
+	! Cumulative count of newly raised warnings (existing warningCounter is the currently active count)
+	uint32_t warningCountTotal;Warning count total;"count", 1, 0, 0, 0, 0
 end_struct

@@ -964,6 +964,18 @@ float getOutputValueByHash(const int hash) {
 // irqLoad
 		case -1467445455:
 			return engine->outputChannels.irqLoad;
+// vrPeakAppliedMv
+		case -1311794064:
+			return engine->outputChannels.vrPeakAppliedMv;
+// fixedEtbTargetApplied
+		case -690665002:
+			return engine->outputChannels.fixedEtbTargetApplied;
+// fixedEtbActive
+		case -1107466964:
+			return engine->outputChannels.fixedEtbActive;
+// warningCountTotal
+		case -73908472:
+			return engine->outputChannels.warningCountTotal;
 // baseDwell
 		case -1777838088:
 			return engine->ignitionState.baseDwell;

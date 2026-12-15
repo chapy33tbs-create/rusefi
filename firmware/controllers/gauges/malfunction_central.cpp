@@ -20,6 +20,7 @@ WarningCodeState::WarningCodeState() {
 
 void WarningCodeState::clear() {
 	warningCounter = 0;
+	warningCountTotal = 0;
 	lastErrorCode = ObdCode::None;
 	recentWarnings.clear();
 }
@@ -62,6 +63,7 @@ void WarningCodeState::addWarningCode(ObdCode code, const char *text) {
 		}
 		if (existing) {
 			warningCounter++;
+			warningCountTotal++;
 		}
 	}
 
@@ -162,6 +164,7 @@ void WarningCodeState::refreshTs() {
 	}
 
 	tsOutputChannels->warningCounter = i;
+	tsOutputChannels->warningCountTotal = warningCountTotal;
 
 	// reset rest
 	for ( ; i < efi::size(tsOutputChannels->recentErrorCode); i++) {

@@ -300,6 +300,14 @@ PUBLIC_API_WEAK float boardAdjustEtbTarget(float currentEtbTarget) {
   return currentEtbTarget;
 }
 
+// True while the fixed cranking ETB target is what getSetpointEtb() commands:
+// feature enabled, engine cranking and the car not rolling (missing VSS reads as
+// zero). Shared with the cranking visibility log fields so log and control agree.
+bool isFixedEtbCrankingTargetActive() {
+	return engineConfiguration->crankingTpsTargetEnabled && engine->rpmCalculator.isCranking()
+		&& Sensor::getOrZero(SensorType::VehicleSpeed) < 2.0f;
+}
+
 expected<percent_t> EtbController::getSetpointEtb() {
 	// Autotune runs with 50% target position
 	if (m_isAutotune) {
@@ -320,8 +328,7 @@ expected<percent_t> EtbController::getSetpointEtb() {
 	// Fixed cranking opening is separate from the normal idle-range blend.
 	// Only while actually cranking and not rolling (missing VSS reads as zero),
 	// a stopped engine stays fully closed.
-	if (engineConfiguration->crankingTpsTargetEnabled && engine->rpmCalculator.isCranking()
-		&& Sensor::getOrZero(SensorType::VehicleSpeed) < 2.0f) {
+	if (isFixedEtbCrankingTargetActive()) {
 		return clampPercentValue(engineConfiguration->cranking.tpsTarget);
 	}
 

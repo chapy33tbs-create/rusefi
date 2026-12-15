@@ -992,6 +992,23 @@ enum class SDLoggerMode : uint8_t {
 	Dtc = 4,
 };
 
+// Log-only (output channel) enums: derived read-only diagnostics, never stored in the tune.
+// cranking_phase_e: unified start-up phase shown as crankingPhase, derived from existing flags.
+enum class cranking_phase_e : uint8_t {
+	Off = 0,
+	Prime = 1,
+	Cranking = 2,
+	AfterStart = 3,
+	WarmUp = 4,
+	Running = 5,
+};
+
+// vr_mode_applied_e: TLE8888 VR conditioner mode currently in effect (vrModeApplied).
+enum class vr_mode_applied_e : uint8_t {
+	Auto = 0,
+	Manual = 1,
+};
+
 #endif // __cplusplus
 
 #include "generated/enums/rusefi_config_generated_enums.h"

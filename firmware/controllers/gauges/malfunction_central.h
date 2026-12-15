@@ -63,6 +63,10 @@ public:
 	void clear();
 
 	int warningCounter = 0;
+	// Cumulative count of newly raised warnings (not decremented when a warning expires).
+	// warningCounter above is the number of currently active warnings; this one is monotonic
+	// until clear() so a log can tell a persisting warning from a newly raised one.
+	uint32_t warningCountTotal = 0;
 	ObdCode lastErrorCode = ObdCode::None;
 #if EFI_FILE_LOGGING || EFI_UNIT_TEST
 	// Independent of active warnings: clearing/expiry must not erase history.

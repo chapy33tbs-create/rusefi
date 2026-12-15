@@ -1,4 +1,4 @@
-// was generated automatically by rusEFI tool  from rusefi_enums.h // by enum_to_string.jar tool on Sun Oct 18 13:08:52 UTC 2026
+// was generated automatically by rusEFI tool  from rusefi_enums.h // by enum_to_string.jar tool on Tue Dec 15 17:26:44 JST 2026
 // see also gen_config_and_enums.bat
 
 
@@ -67,6 +67,9 @@ const char *getCan_wbo_re_id_e(can_wbo_re_id_e value);
 const char *getCan_wbo_re_status_e(can_wbo_re_status_e value);
 const char *getCan_wbo_type_e(can_wbo_type_e value);
 const char *getCranking_condition_e(cranking_condition_e value);
+#if __cplusplus
+const char *getCranking_phase_e(cranking_phase_e value);
+#endif //__cplusplus
 const char *getDc_function_e(dc_function_e value);
 #if __cplusplus
 const char *getDfco_fuel_cut_mode_e(dfco_fuel_cut_mode_e value);
@@ -120,4 +123,7 @@ const char *getTle8888_mode_e(tle8888_mode_e value);
 const char *getTorqueReductionActivationMode_e(torqueReductionActivationMode_e value);
 const char *getUart_device_e(uart_device_e value);
 const char *getVe_override_e(ve_override_e value);
+#if __cplusplus
+const char *getVr_mode_applied_e(vr_mode_applied_e value);
+#endif //__cplusplus
 const char *getVvt_mode_e(vvt_mode_e value);

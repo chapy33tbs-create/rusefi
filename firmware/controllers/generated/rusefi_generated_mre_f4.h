@@ -397,6 +397,12 @@
 #define CRANKING_ENRICH_COUNT 6
 #define CRANKING_FLEX_SIZE 4
 #define cranking_parameters_s_size 4
+#define cranking_phase_e_AfterStart 3
+#define cranking_phase_e_Cranking 2
+#define cranking_phase_e_Off 0
+#define cranking_phase_e_Prime 1
+#define cranking_phase_e_Running 5
+#define cranking_phase_e_WarmUp 4
 #define CRITICAL_BUFFER_SIZE 120
 #define CRITICAL_PREFIX "CRITICAL"
 #define CYLINDER_BORE_MULTIPLIER 1
@@ -1689,7 +1695,7 @@
 #define show_default_engine_type false
 #define show_tcu_gauges false
 #define show_vvt_output_pin true
-#define SIGNATURE_HASH 2478511590
+#define SIGNATURE_HASH 3081619221
 #define SIMULATOR_TUNE_BIN_FILE_NAME "generated/simulator_tune_image.bin"
 #define SIMULATOR_TUNE_BIN_FILE_NAME_PREFIX "generated/simulator_tune_image"
 #define SIMULATOR_TUNE_BIN_FILE_NAME_SUFFIX ".bin"
@@ -2357,12 +2363,12 @@
 #define ts_show_wbo_canbus_set_index true
 #define ts_show_wbo_canbus_set_type false
 #define ts_show_wot_enrichment true
-#define TS_SIGNATURE "rusEFI cranking-combined.2026.12.13.mre_f4.2478511590"
+#define TS_SIGNATURE "rusEFI cranking-combined.2026.12.15.mre_f4.3081619221"
 #define TS_SIMULATE_CAN '>'
 #define TS_SIMULATE_CAN_char >
 #define TS_TEST_COMMAND 't'
 #define TS_TEST_COMMAND_char t
-#define TS_TOTAL_OUTPUT_SIZE 2252
+#define TS_TOTAL_OUTPUT_SIZE 2264
 #define TS_TRIGGER_SCOPE_CHANNEL_1_NAME "Channel 1"
 #define TS_TRIGGER_SCOPE_CHANNEL_2_NAME "Channel 2"
 #define TS_TRIGGER_SCOPE_DISABLE 5
@@ -2421,6 +2427,8 @@
 #define VEHICLE_INFO_SIZE 32
 #define VIN_NUMBER_SIZE 17
 #define VOLTAGE_1_BYTE_PACKING_DIV 0.02
+#define vr_mode_applied_e_Auto 0
+#define vr_mode_applied_e_Manual 1
 #define VR_THRESHOLD_COUNT 2
 #define vr_threshold_s_size 16
 #define VSS_FILTER_MAX 200

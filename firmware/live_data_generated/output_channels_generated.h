@@ -1,4 +1,4 @@
-// this section was generated automatically by rusEFI tool config_definition_base-all.jar based on (unknown script) console/binary/output_channels.txt
+// this section was generated automatically by rusEFI tool config_definition_base-all.jar based on (unknown script) console/binary\output_channels.txt
 // by class com.rusefi.output.CHeaderConsumer
 // begin
 #pragma once
@@ -1709,13 +1709,138 @@ struct output_channels_s {
 	 */
 	scaled_channel<int16_t, 100, 1> irqLoad = (int16_t)0;
 	/**
-	 * need 4 byte alignment
-	 * units: units
+	 * Cranking phase
 	 * offset 918
 	 */
-	uint8_t alignmentFill_at_918[2] = {};
+	cranking_phase_e crankingPhase;
+	/**
+	 * VR mode applied
+	 * offset 919
+	 */
+	vr_mode_applied_e vrModeApplied;
+	/**
+	 * VR peak applied (mV)
+	 * units: mV
+	 * offset 920
+	 */
+	uint16_t vrPeakAppliedMv = (uint16_t)0;
+	/**
+	 * Fixed ETB target (%)
+	 * units: %
+	 * offset 922
+	 */
+	uint8_t fixedEtbTargetApplied = (uint8_t)0;
+	/**
+	 * need 4 byte alignment
+	 * units: units
+	 * offset 923
+	 */
+	uint8_t alignmentFill_at_923[1] = {};
+	/**
+	 * Fixed ETB active
+	offset 924 bit 0 */
+	bool fixedEtbActive : 1 {};
+	/**
+	offset 924 bit 1 */
+	bool unusedBit_360_1 : 1 {};
+	/**
+	offset 924 bit 2 */
+	bool unusedBit_360_2 : 1 {};
+	/**
+	offset 924 bit 3 */
+	bool unusedBit_360_3 : 1 {};
+	/**
+	offset 924 bit 4 */
+	bool unusedBit_360_4 : 1 {};
+	/**
+	offset 924 bit 5 */
+	bool unusedBit_360_5 : 1 {};
+	/**
+	offset 924 bit 6 */
+	bool unusedBit_360_6 : 1 {};
+	/**
+	offset 924 bit 7 */
+	bool unusedBit_360_7 : 1 {};
+	/**
+	offset 924 bit 8 */
+	bool unusedBit_360_8 : 1 {};
+	/**
+	offset 924 bit 9 */
+	bool unusedBit_360_9 : 1 {};
+	/**
+	offset 924 bit 10 */
+	bool unusedBit_360_10 : 1 {};
+	/**
+	offset 924 bit 11 */
+	bool unusedBit_360_11 : 1 {};
+	/**
+	offset 924 bit 12 */
+	bool unusedBit_360_12 : 1 {};
+	/**
+	offset 924 bit 13 */
+	bool unusedBit_360_13 : 1 {};
+	/**
+	offset 924 bit 14 */
+	bool unusedBit_360_14 : 1 {};
+	/**
+	offset 924 bit 15 */
+	bool unusedBit_360_15 : 1 {};
+	/**
+	offset 924 bit 16 */
+	bool unusedBit_360_16 : 1 {};
+	/**
+	offset 924 bit 17 */
+	bool unusedBit_360_17 : 1 {};
+	/**
+	offset 924 bit 18 */
+	bool unusedBit_360_18 : 1 {};
+	/**
+	offset 924 bit 19 */
+	bool unusedBit_360_19 : 1 {};
+	/**
+	offset 924 bit 20 */
+	bool unusedBit_360_20 : 1 {};
+	/**
+	offset 924 bit 21 */
+	bool unusedBit_360_21 : 1 {};
+	/**
+	offset 924 bit 22 */
+	bool unusedBit_360_22 : 1 {};
+	/**
+	offset 924 bit 23 */
+	bool unusedBit_360_23 : 1 {};
+	/**
+	offset 924 bit 24 */
+	bool unusedBit_360_24 : 1 {};
+	/**
+	offset 924 bit 25 */
+	bool unusedBit_360_25 : 1 {};
+	/**
+	offset 924 bit 26 */
+	bool unusedBit_360_26 : 1 {};
+	/**
+	offset 924 bit 27 */
+	bool unusedBit_360_27 : 1 {};
+	/**
+	offset 924 bit 28 */
+	bool unusedBit_360_28 : 1 {};
+	/**
+	offset 924 bit 29 */
+	bool unusedBit_360_29 : 1 {};
+	/**
+	offset 924 bit 30 */
+	bool unusedBit_360_30 : 1 {};
+	/**
+	offset 924 bit 31 */
+	bool unusedBit_360_31 : 1 {};
+	/**
+	 * Warning count total
+	 * units: count
+	 * offset 928
+	 */
+	uint32_t warningCountTotal = (uint32_t)0;
 };
-static_assert(sizeof(output_channels_s) == 920);
+static_assert(sizeof(output_channels_s) == 932);
 
 // end
-// this section was generated automatically by rusEFI tool config_definition_base-all.jar based on (unknown script) console/binary/output_channels.txt
+// this section was generated automatically by rusEFI tool config_definition_base-all.jar based on (unknown script) console/binary\output_channels.txt

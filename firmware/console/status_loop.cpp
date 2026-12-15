@@ -645,6 +645,65 @@ static void updateFlags() {
 #endif
 }
 
+// Cranking visibility (log only): report which start-up phase and which cranking-only
+// features are actually in effect. Derived from existing state, nothing feeds back into control.
+static cranking_phase_e getCrankingPhase() {
+	if (engine->module<PrimeController>()->isPriming()) {
+		return cranking_phase_e::Prime;
+	}
+#if EFI_SHAFT_POSITION_INPUT
+	if (engine->rpmCalculator.isCranking()) {
+		return cranking_phase_e::Cranking;
+	}
+	if (engine->rpmCalculator.isRunning()) {
+#if EFI_ENGINE_CONTROL
+		// same conditions as the 'Engine' channel bits: after-start (bit 2) and warm-up (bit 3)
+		if (engine->module<EngineStateMachine>()->engineSmIsAfterStart
+				|| engine->fuelComputer.running.postCrankingFuelCorrection != 1) {
+			return cranking_phase_e::AfterStart;
+		}
+		if (engine->fuelComputer.running.coolantTemperatureCoefficient != 1) {
+			return cranking_phase_e::WarmUp;
+		}
+#endif // EFI_ENGINE_CONTROL
+		return cranking_phase_e::Running;
+	}
+#endif // EFI_SHAFT_POSITION_INPUT
+	// key-on fuel pump prime, before the engine turns
+	if (engine->module<FuelPumpController>()->isPrime) {
+		return cranking_phase_e::Prime;
+	}
+	return cranking_phase_e::Off;
+}
+
+static void updateCrankingVisibility() {
+	engine->outputChannels.crankingPhase = getCrankingPhase();
+
+#if (BOARD_TLE8888_COUNT > 0)
+	// Chip runtime state, not the setting: the cranking VR switch owns the mode only while
+	// enabled; with the feature OFF (or any non-Manual chip mode) the conditioner reports Auto.
+	vr_mode_applied_e vrMode = vr_mode_applied_e::Auto;
+	uint16_t vrPeakMv = 0;
+	if (engineConfiguration->tle8888UseCrankingVrSwitch && tle8888GetVrMode() == TL_MANUAL) {
+		vrMode = vr_mode_applied_e::Manual;
+		static constexpr uint16_t peakMvTable[] = { 50, 150, 350, 550 };
+		vrPeakMv = peakMvTable[engineConfiguration->tle8888CrankingVrPeakVoltage & 0x03];
+	}
+	engine->outputChannels.vrModeApplied = vrMode;
+	engine->outputChannels.vrPeakAppliedMv = vrPeakMv;
+#else
+	engine->outputChannels.vrModeApplied = vr_mode_applied_e::Auto;
+	engine->outputChannels.vrPeakAppliedMv = 0;
+#endif // BOARD_TLE8888_COUNT
+
+	bool fixedEtbActive = false;
+#if EFI_SHAFT_POSITION_INPUT && EFI_ELECTRONIC_THROTTLE_BODY
+	fixedEtbActive = isFixedEtbCrankingTargetActive();
+#endif
+	engine->outputChannels.fixedEtbActive = fixedEtbActive;
+	engine->outputChannels.fixedEtbTargetApplied = fixedEtbActive ? engineConfiguration->cranking.tpsTarget : 0;
+}
+
 // sensor state for EFI Analytics Tuner Studio
 // todo: the 'let's copy internal state for external consumers' approach is DEPRECATED
 // As of 2022 it's preferred to leverage LiveData where all state is exposed
@@ -703,6 +762,7 @@ void updateTunerStudioState() {
 	updateFuelInfo();
 	updateIgnition(rpm);
 	updateFlags();
+	updateCrankingVisibility();
 	// update calibration channel, reset to None state after timeout
 	tsCalibrationIsIdle();
 

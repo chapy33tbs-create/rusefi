@@ -1,6 +1,6 @@
 #include "global.h"
 #include "rusefi_enums.h"
-// was generated automatically by rusEFI tool  from rusefi_enums.h // by enum_to_string.jar tool on Fri Nov 27 22:09:58 EST 2026
+// was generated automatically by rusEFI tool  from rusefi_enums.h // by enum_to_string.jar tool on Tue Dec 15 17:26:44 JST 2026
 // see also gen_config_and_enums.bat
 
 
@@ -564,6 +564,23 @@ const char *getCranking_condition_e(cranking_condition_e value) {
 			return "CC_CLUTCH";
 		case CC_CLUTCH_DOWN:
 			return "CC_CLUTCH_DOWN";
+	}
+	return NULL;
+}
+const char *getCranking_phase_e(cranking_phase_e value) {
+	switch (value) {
+		case cranking_phase_e::AfterStart:
+			return "AfterStart";
+		case cranking_phase_e::Cranking:
+			return "Cranking";
+		case cranking_phase_e::Off:
+			return "Off";
+		case cranking_phase_e::Prime:
+			return "Prime";
+		case cranking_phase_e::Running:
+			return "Running";
+		case cranking_phase_e::WarmUp:
+			return "WarmUp";
 	}
 	return NULL;
 }
@@ -1205,6 +1222,15 @@ const char *getVe_override_e(ve_override_e value) {
 			return "VE_None";
 		case VE_TPS:
 			return "VE_TPS";
+	}
+	return NULL;
+}
+const char *getVr_mode_applied_e(vr_mode_applied_e value) {
+	switch (value) {
+		case vr_mode_applied_e::Auto:
+			return "Auto";
+		case vr_mode_applied_e::Manual:
+			return "Manual";
 	}
 	return NULL;
 }
